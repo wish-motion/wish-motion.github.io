@@ -2,330 +2,170 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>wish-motion — 想象力即片场 · Open-Source AI Video &amp; Motion Studio</title>
-  <meta name="description" content="wish-motion 是由 Winhao 发起的开源 AI 视频、程序化动效与原生声音创作组织：串联代码动画、Blender 3D、多模型视觉与 CC0 真乐器。">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#09090b">
+  <title>wish-motion — 想象力即片场 · AI Video &amp; Motion Agent Skills</title>
+  <meta name="description" content="wish-motion 是由 Winhao 发起的开源 AI 视频、程序化动效与原生声音创作工坊：串联代码动画、Blender 3D、多模型视觉与 CC0 真乐器。">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <!-- Fixed Minimal Header -->
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="wish-motion home">
-        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#111111"/>
-          <path d="M10 42 C22 28, 42 28, 54 42" stroke="#FAF9F6" stroke-width="3.2" stroke-linecap="round"/>
-          <circle cx="32" cy="24" r="6" fill="#D95D39"/>
-          <circle cx="32" cy="24" r="12" stroke="#FAF9F6" stroke-opacity="0.35" stroke-width="1.6"/>
+    <div class="header-inner">
+      <a class="brand" href="#top" id="brandHome" aria-label="wish-motion home">
+        <svg viewBox="0 0 64 64" width="22" height="22" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wm-mark-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="oklch(0.7 0.24 340)"/>
+              <stop offset=".5" stop-color="oklch(0.62 0.21 295)"/>
+              <stop offset="1" stop-color="oklch(0.81 0.14 200)"/>
+            </linearGradient>
+          </defs>
+          <path d="M7 46 C20 29, 44 29, 57 46" stroke="url(#wm-mark-grad)" stroke-width="5.2" stroke-linecap="square"/>
+          <circle cx="32" cy="23" r="6.5" fill="url(#wm-mark-grad)"/>
+          <circle cx="32" cy="23" r="13.5" stroke="url(#wm-mark-grad)" stroke-opacity="0.45" stroke-width="2"/>
         </svg>
-        <span class="brand-name">wish-motion</span>
+        <span class="font-brand">wish-motion</span>
       </a>
 
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#skills" data-i18n="nav_skills">核心技能</a>
-        <a href="#architecture" data-i18n="nav_arch">四路管线</a>
-        <a href="#roadmap" data-i18n="nav_roadmap">开源矩阵</a>
-        <a href="#community" data-i18n="nav_community">交流群</a>
-      </nav>
-
-      <div class="header-actions">
-        <button id="langToggle" class="btn-ghost" type="button" aria-label="Switch language">EN</button>
-        <a class="btn-primary-sm" href="https://github.com/wish-motion/skills" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      <nav class="top-nav" aria-label="Primary">
+        <button type="button" class="nav-link" data-open="01" data-i18n="nav_skills">Skills</button>
+        <button type="button" class="nav-link" data-open="05" data-i18n="nav_repos">Repos</button>
+        <button type="button" class="nav-link" data-open="06" data-i18n="nav_wechat">WeChat</button>
+        <button type="button" class="nav-link nav-lang" id="langToggle" aria-label="Toggle language">EN</button>
+        <a class="nav-link nav-icon" href="https://github.com/wish-motion/skills" target="_blank" rel="noreferrer noopener" aria-label="GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/>
           </svg>
-          <span>GitHub</span>
+          <span class="arrow" aria-hidden="true">↗</span>
         </a>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
-      <div class="container hero-inner">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span data-i18n="hero_eyebrow">开源 AI 视频 · 程序化动效 · 原生声音创作工坊</span>
-        </div>
+  <main id="main" class="stage">
+    <!-- Pixelated Bayer-Dithered Ambient Shader Canvas -->
+    <div class="bg-canvas-wrap" aria-hidden="true">
+      <canvas id="shaderCanvas"></canvas>
+    </div>
+    <!-- CRT Scanline Texture -->
+    <span class="scanlines" aria-hidden="true"></span>
 
-        <h1 class="hero-title">
-          <span data-i18n="hero_title_1">想象力即片场</span>
-          <span class="hero-serif" data-i18n="hero_title_2">Imagination is the Studio.</span>
-        </h1>
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <div class="hero-container">
+        <div class="hero-col">
+          <p class="sunray mono-fig eyebrow" data-i18n="hero_eyebrow">wish-motion · 03 skills live</p>
 
-        <p class="hero-sub" data-i18n="hero_sub">
-          不止单点动效组件——用 AI Agent 串联 <strong>代码动画 + Blender 3D + 多模型视频 + CC0 真乐器采样</strong>，每一套 Skill 均自带自动化 QA 体检与零门槛保姆级教程。
-        </p>
+          <h1 class="display hero-title">
+            <span data-i18n="hero_l1">想象力即片场</span><br>
+            <span class="dim" data-i18n="hero_l2">用代码与 AI 导演</span><br>
+            <span class="accent-line"><span data-i18n="hero_l3">每一帧成片</span><span class="dot-end">.</span></span>
+          </h1>
 
-        <!-- Interactive Installer -->
-        <div class="installer-card">
-          <div class="installer-tabs" role="tablist" aria-label="Select skill install command">
-            <button class="tab-btn active" type="button" data-cmd="npx skills add wish-motion/skills" data-i18n="tab_all">安装全套</button>
-            <button class="tab-btn" type="button" data-cmd="npx skills add wish-motion/skills --skill claude-promo">claude-promo</button>
-            <button class="tab-btn" type="button" data-cmd="npx skills add wish-motion/skills --skill music-mv">music-mv</button>
-            <button class="tab-btn" type="button" data-cmd="npx skills add wish-motion/skills --skill real-music">real-music</button>
-          </div>
-          <div class="installer-bar">
-            <span class="prompt-sign">$</span>
-            <code id="installCmd">npx skills add wish-motion/skills</code>
-            <button id="copyCmdBtn" class="btn-copy" type="button" data-i18n="btn_copy">复制命令</button>
-          </div>
-          <div class="installer-foot">
-            <span data-i18n="compat_label">兼容所有 SKILL.md 生态：</span>
-            <span>Claude Code</span>
-            <span>Codex</span>
-            <span>Cursor</span>
-            <span>Antigravity</span>
-            <span>Gemini CLI</span>
-          </div>
-        </div>
+          <p class="hero-desc" data-i18n="hero_desc">
+            面向视频与动效创作者的开源 Agent Skills 工坊——将代码逐帧渲染、Blender 3D、多模型视频与 CC0 真乐器拧成可验证的工程管线。
+          </p>
 
-        <div class="hero-ctas">
-          <a class="btn-dark" href="#skills" data-i18n="cta_explore">浏览动图橱窗</a>
-          <a class="btn-outline" href="https://github.com/wish-motion" target="_blank" rel="noopener" data-i18n="cta_org">访问 GitHub 组织</a>
-          <a class="btn-outline" href="#community" data-i18n="cta_group">加入微信交流群</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Pillars -->
-    <section id="architecture" class="section-tight">
-      <div class="container">
-        <div class="pillars-grid">
-          <article class="pillar">
-            <div class="pillar-num">01</div>
-            <h3 data-i18n="p1_title">双模式即插即用</h3>
-            <p data-i18n="p1_desc">装进 Agent 可全自动跑分镜、渲染与验收；不想装 Skill，直接照每个目录下的 <code>教程.md</code> 复制提示词即可上手。</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-num">02</div>
-            <h3 data-i18n="p2_title">四路引擎各司其职</h3>
-            <p data-i18n="p2_desc">自然流体交 AI 锁机位视频、精密器物交 Blender 3D、平面图形与 MV 交代码逐帧绘制、声音交 CC0 真乐器采样。</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-num">03</div>
-            <h3 data-i18n="p3_title">脚本级客观 QA</h3>
-            <p data-i18n="p3_desc">Agent 看不见视频听不见声音，每套流程内置接触表、循环 PSNR、骤停分贝差、响度 LUFS 与节奏帧差硬检验。</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-num">04</div>
-            <h3 data-i18n="p4_title">零锁死 · MIT 开源</h3>
-            <p data-i18n="p4_desc">跨 Windows / macOS / Linux 运行，无私有路径、无黑盒付费绑定；外部采样与推荐字体均选用 CC0 与 OFL 免费商用授权。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills Showcase -->
-    <section id="skills" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker" data-i18n="skills_kicker">LAUNCH LINEUP · 03 SKILLS</span>
-            <h2 data-i18n="skills_title">核心开源 Skill 橱窗</h2>
-          </div>
-          <p class="section-lead" data-i18n="skills_lead">全部动图均由对应 Skill 真实管线产出，点击可直达完整规范与保姆级教程。</p>
-        </div>
-
-        <!-- Skill 1: claude-promo -->
-        <article class="skill-card">
-          <div class="skill-meta">
-            <div class="skill-badges">
-              <span class="badge badge-accent">SKILL #01</span>
-              <span class="badge">Horizon Arc &amp; Circle</span>
-              <span class="badge">Blender 3D + AI + Code</span>
-              <span class="badge">60fps QA</span>
+          <!-- Sharp Hairline Installer -->
+          <div class="installer">
+            <div class="install-tabs" role="tablist" aria-label="Select install target">
+              <button type="button" role="tab" aria-selected="true" class="install-tab active" data-cmd="npx skills add wish-motion/skills" data-hint="03 skills">all</button>
+              <button type="button" role="tab" aria-selected="false" class="install-tab" data-cmd="npx skills add wish-motion/skills --skill claude-promo" data-hint="arc · 60fps">claude-promo</button>
+              <button type="button" role="tab" aria-selected="false" class="install-tab" data-cmd="npx skills add wish-motion/skills --skill music-mv" data-hint="10 styles · 231★">music-mv</button>
+              <button type="button" role="tab" aria-selected="false" class="install-tab" data-cmd="npx skills add wish-motion/skills --skill real-music" data-hint="40+ cc0">real-music</button>
+              <span class="install-hint mono-fig" id="installHint">03 skills</span>
             </div>
-            <h3 class="skill-name"><code>claude-promo</code></h3>
-            <p class="skill-tagline" data-i18n="s1_tagline">5 步做出 Claude 宣传片同款「圆弧地平线 / 同心圆」全动态匹配剪辑短片</p>
-            <p class="skill-desc" data-i18n="s1_desc">
-              同时支持「共水平顶切线平/中/陡三档圆弧」与「同圆心变直径推拉运镜」双模式。先定零前奏脉冲与悬崖式骤停配乐，再按物理属性分三路激活全动态，内置 6 张标准底图、Suno 一刀骤停脚本、60fps 配置驱动组装器与循环 PSNR/旋向体检。
-            </p>
-            <div class="skill-links">
-              <button class="btn-mini-copy" type="button" data-copy="npx skills add wish-motion/skills --skill claude-promo" data-i18n="btn_copy_install">复制安装命令</button>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/tree/main/claude-promo" target="_blank" rel="noopener">SKILL.md ↗</a>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/blob/main/claude-promo/%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener" data-i18n="link_tutorial">大白话教程 ↗</a>
+
+            <div class="install-bar">
+              <span class="prompt-glyph terminal" aria-hidden="true">$</span>
+              <code id="installCmd" class="terminal">npx skills add wish-motion/skills</code>
+              <button type="button" id="copyBtn" class="copy-btn mono-fig" aria-label="Copy install command">
+                <span class="copy-idle" data-i18n="btn_copy">copy</span>
+                <span class="copy-done" aria-hidden="true" data-i18n="btn_copied">✓ copied</span>
+              </button>
             </div>
           </div>
-          <div class="skill-media media-two">
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/claude-promo/assets/arc-demo.gif" alt="claude-promo horizon arc showcase" loading="lazy">
-              <figcaption data-i18n="s1_cap1">圆弧地平线模式（arc）：三路全动态 · 15.75s 悬崖骤停闭环</figcaption>
-            </figure>
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/claude-promo/assets/circle-demo.gif" alt="claude-promo concentric circle showcase" loading="lazy">
-              <figcaption data-i18n="s1_cap2">同心圆拓展模式（circle）：中心推拉加速 · 水滴骤停波纹</figcaption>
-            </figure>
-          </div>
-        </article>
 
-        <!-- Skill 2: music-mv -->
-        <article class="skill-card">
-          <div class="skill-meta">
-            <div class="skill-badges">
-              <span class="badge badge-accent">SKILL #02</span>
-              <span class="badge">10 Native Styles</span>
-              <span class="badge">Headless Chrome</span>
-              <span class="badge">230+ ★</span>
-            </div>
-            <h3 class="skill-name"><code>music-mv</code></h3>
-            <p class="skill-tagline" data-i18n="s2_tagline">十种原生画风纯代码音乐 MV 引擎：每一帧由代码绘制，不是视频抽卡</p>
-            <p class="skill-desc" data-i18n="s2_desc">
-              整支 MV 写在一个确定性网页里，按 BPM、段落突变与逐字歌词编排运镜和 7 套方案 / 45 种转场接法，无头浏览器逐帧渲染封装原曲。内置像素、纸艺拼贴、蜡笔水彩、立体书、水墨、皮影、浮世绘、孔版印刷、1930s 橡皮管卡通、一笔画 10 套完整源码示范。
-            </p>
-            <div class="skill-links">
-              <button class="btn-mini-copy" type="button" data-copy="npx skills add wish-motion/skills --skill music-mv" data-i18n="btn_copy_install">复制安装命令</button>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/tree/main/music-mv" target="_blank" rel="noopener">SKILL.md ↗</a>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/blob/main/music-mv/%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener" data-i18n="link_tutorial">大白话教程 ↗</a>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/blob/main/music-mv/README.md" target="_blank" rel="noopener" data-i18n="s2_all10">全部 10 种画风 ↗</a>
+          <!-- Compatible Agents & Engines Marquee -->
+          <div class="compat-block">
+            <p class="compat-label mono-fig" data-i18n="compat_label">compatible &amp; wired in</p>
+            <div class="marquee" aria-label="Compatible agents and engines">
+              <div class="marquee-track">
+                <div class="marquee-group">
+                  <span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Antigravity</span>
+                  <span>Gemini CLI</span><span>Blender 3D</span><span>FFmpeg</span><span>Headless Chrome</span>
+                  <span>p5.brush</span><span>Canvas 2D</span><span>CC0 VCSL</span><span>VSCO-2-CE</span>
+                </div>
+                <div class="marquee-group" aria-hidden="true">
+                  <span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Antigravity</span>
+                  <span>Gemini CLI</span><span>Blender 3D</span><span>FFmpeg</span><span>Headless Chrome</span>
+                  <span>p5.brush</span><span>Canvas 2D</span><span>CC0 VCSL</span><span>VSCO-2-CE</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="skill-media media-four">
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/music-mv/docs/style-pixel.gif" alt="music-mv pixel RPG style" loading="lazy">
-              <figcaption data-i18n="s2_cap1">像素游戏风</figcaption>
-            </figure>
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/music-mv/docs/style-collage.gif" alt="music-mv paper collage style" loading="lazy">
-              <figcaption data-i18n="s2_cap2">纸艺拼贴绘本</figcaption>
-            </figure>
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/music-mv/docs/style-ink-wash.gif" alt="music-mv Chinese ink-wash style" loading="lazy">
-              <figcaption data-i18n="s2_cap3">中国水墨</figcaption>
-            </figure>
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/music-mv/docs/style-diorama.gif" alt="music-mv papercraft diorama style" loading="lazy">
-              <figcaption data-i18n="s2_cap4">纸艺立体书</figcaption>
-            </figure>
-          </div>
-        </article>
 
-        <!-- Skill 3: real-music -->
-        <article class="skill-card">
-          <div class="skill-meta">
-            <div class="skill-badges">
-              <span class="badge badge-accent">SKILL #03</span>
-              <span class="badge">40+ CC0 Instruments</span>
-              <span class="badge">Cliff-Drop Mix</span>
-              <span class="badge">DP Track Extender</span>
-            </div>
-            <h3 class="skill-name"><code>real-music</code></h3>
-            <p class="skill-tagline" data-i18n="s3_tagline">CC0 真实乐器采样按谱编曲 &amp; 现成配乐拍点无缝接长工具箱</p>
-            <p class="skill-desc" data-i18n="s3_desc">
-              内置 40+ 件经实测校准八度与起音延迟的公共领域真乐器录音（三角钢琴、竖琴、八音盒、钟琴、马林巴、拨奏/长音弦乐、原声卡洪等），用 Python 按毫秒写乐谱并支持宣传片 35dB+ 悬崖骤停空气留白；同时内置拍点网格 DP 接长引擎与 6 项客观声学质检。
-            </p>
-            <div class="skill-links">
-              <button class="btn-mini-copy" type="button" data-copy="npx skills add wish-motion/skills --skill real-music" data-i18n="btn_copy_install">复制安装命令</button>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/tree/main/real-music" target="_blank" rel="noopener">SKILL.md ↗</a>
-              <a class="link-pill" href="https://github.com/wish-motion/skills/blob/main/real-music/%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener" data-i18n="link_tutorial">大白话教程 ↗</a>
-              <a class="link-pill" href="https://github.com/wish-motion/real-music" target="_blank" rel="noopener" data-i18n="s3_standalone">独立仓库 ↗</a>
-            </div>
-          </div>
-          <div class="skill-media media-one">
-            <figure>
-              <img src="https://raw.githubusercontent.com/wish-motion/skills/main/real-music/assets/demo.gif" alt="real-music CC0 acoustic sampler and cliff-drop waveform" loading="lazy">
-              <figcaption data-i18n="s3_cap1">CC0 真乐器多轨编排 · 悬崖骤停空气留白 · 6 项客观声学体检</figcaption>
-            </figure>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Repositories & Roadmap -->
-    <section id="roadmap" class="section section-tinted">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker" data-i18n="repo_kicker">REPOSITORIES &amp; ROADMAP</span>
-            <h2 data-i18n="repo_title">开源仓库矩阵与演进路线</h2>
-          </div>
-          <p class="section-lead" data-i18n="repo_lead">每产出一套可复用的视频或声学工程方法，就会清洗开源到这里。</p>
-        </div>
-
-        <div class="repo-grid">
-          <a class="repo-tile" href="https://github.com/wish-motion/skills" target="_blank" rel="noopener">
-            <div class="repo-top">
-              <strong>wish-motion/skills</strong>
-              <span class="repo-tag">Monorepo</span>
-            </div>
-            <p data-i18n="r1_desc">全部公开 AI Agent Skills 聚合仓，一条 npx 命令全量或按需安装。</p>
-          </a>
-          <a class="repo-tile" href="https://github.com/wish-motion/real-music" target="_blank" rel="noopener">
-            <div class="repo-top">
-              <strong>wish-motion/real-music</strong>
-              <span class="repo-tag">Python Audio</span>
-            </div>
-            <p data-i18n="r2_desc">独立可克隆的 CC0 真乐器编曲、宣传片悬崖骤停混音与 BGM 无缝接长工具库。</p>
-          </a>
-          <a class="repo-tile" href="https://github.com/wish-motion/music-mv" target="_blank" rel="noopener">
-            <div class="repo-top">
-              <strong>wish-motion/music-mv</strong>
-              <span class="repo-tag">230+ ★</span>
-            </div>
-            <p data-i18n="r3_desc">纯代码动画音乐 MV 引擎独立仓，内置 10 种原生画风示范与逐字歌词渲染。</p>
-          </a>
-          <a class="repo-tile" href="https://github.com/wish-motion/wish-motion.github.io" target="_blank" rel="noopener">
-            <div class="repo-top">
-              <strong>wish-motion.github.io</strong>
-              <span class="repo-tag">Website</span>
-            </div>
-            <p data-i18n="r4_desc">本站源码：零框架静态展示页，GitHub Pages 自动部署。</p>
-          </a>
-        </div>
-
-        <div class="roadmap-strip">
-          <span class="roadmap-label" data-i18n="rm_next">即将陆续开源</span>
-          <div class="roadmap-items">
-            <span><code>beat-photo-reveal</code> · <em data-i18n="rm_1">黑白照片踩鼓点几何蒙版逐拍上色</em></span>
-            <span><code>xray-code-wipe</code> · <em data-i18n="rm_2">光刃剖开画面露出蓝图与活体代码</em></span>
-            <span><code>spatial-motion</code> · <em data-i18n="rm_3">亮场无硬切 3D 空间大画布动效语法</em></span>
+          <!-- Mobile / Inline Module Rail Hint -->
+          <div class="mobile-rail-wrap">
+            <p class="rail-caption mono-fig" data-i18n="rail_hint">点击编号展开实拍橱窗 · 键盘 1–6 快切</p>
+            <div class="rail-grid rail-mobile" id="mobileRail"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Community -->
-    <section id="community" class="section">
-      <div class="container">
-        <div class="community-card">
-          <div class="community-copy">
-            <span class="section-kicker" data-i18n="com_kicker">COMMUNITY &amp; CO-CREATION</span>
-            <h2 data-i18n="com_title">加入 wish-motion 微信交流群与开源共创</h2>
-            <p data-i18n="com_desc">
-              欢迎热爱 AI 视频、代码动效、Blender 3D 与原创配乐的创作者和开发者一起交流——扫码添加微信并备注 <strong>wish-motion</strong> 拉你进微信交流群；也欢迎直接在 GitHub 提 PR 或申请加入维护团队。
-            </p>
-            <div class="community-actions">
-              <a class="btn-dark" href="https://github.com/wish-motion/.github/issues/new?template=join-org.yml" target="_blank" rel="noopener" data-i18n="com_join">申请加入组织共创</a>
-              <a class="btn-outline" href="https://github.com/wish-motion/skills/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-i18n="com_pr">提交新 Skill 规范</a>
-            </div>
-            <p class="channel-note" data-i18n="com_channels">全平台内容更新（抖音 / B 站 / 小红书 / 视频号）：搜索 <strong>Winhao学AI</strong></p>
+    <!-- Desktop Left Vertical Hairline Rail (omp.sh signature) -->
+    <aside class="desktop-rail" aria-label="Interactive module rail">
+      <div class="rail-grid" id="desktopRail"></div>
+    </aside>
+
+    <!-- Full-Viewport Interactive Module Overlay (01–06) -->
+    <div id="overlay" class="overlay" aria-hidden="true">
+      <span class="scanlines" aria-hidden="true"></span>
+      <div class="overlay-shell">
+        <div class="overlay-topbar">
+          <div class="overlay-crumb mono-fig">
+            <span class="crumb-idx" id="panelIdx">01</span>
+            <span class="crumb-sep">/</span>
+            <span id="panelSlug">claude-promo</span>
           </div>
-          <div class="community-qr">
-            <img src="https://raw.githubusercontent.com/wish-motion/.github/main/profile/wechat-qr.jpg" alt="Winhao 微信交流群二维码">
-            <span data-i18n="com_qr_cap">微信扫码 · 备注 <code>wish-motion</code> 进群</span>
+          <div class="overlay-controls">
+            <button type="button" class="ctrl-btn mono-fig" id="prevPanel" aria-label="Previous module">← prev</button>
+            <button type="button" class="ctrl-btn mono-fig" id="nextPanel" aria-label="Next module">next →</button>
+            <button type="button" class="ctrl-btn ctrl-close mono-fig" id="closeOverlay" aria-label="Close panel">esc ×</button>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>wish-motion</strong> · <span data-i18n="footer_tag">想象力即片场</span> · MIT License
-      </div>
-      <div class="footer-note" data-i18n="footer_note">
-        Initiated by Winhao. Independent open-source workflows; all third-party trademarks belong to their respective owners.
+        <div id="overlayBody" class="overlay-body"></div>
       </div>
     </div>
-  </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- Minimal Bottom Footer Bar -->
+    <footer class="site-footer">
+      <span class="footer-fade" aria-hidden="true"></span>
+      <div class="footer-inner">
+        <a class="footer-brand" href="https://github.com/wish-motion" target="_blank" rel="noreferrer noopener">
+          <span class="font-brand">wish-motion</span>
+          <span class="footer-sub mono-fig" data-i18n="footer_sub">by Winhao学AI</span>
+        </a>
+        <div class="footer-right">
+          <nav class="footer-links mono-fig" aria-label="Footer">
+            <a href="https://github.com/wish-motion/skills" target="_blank" rel="noreferrer noopener">Skills</a>
+            <a href="https://github.com/wish-motion/music-mv" target="_blank" rel="noreferrer noopener">music-mv</a>
+            <a href="https://github.com/wish-motion/real-music" target="_blank" rel="noreferrer noopener">real-music</a>
+            <button type="button" class="footer-btn" data-open="06" data-i18n="footer_group">微信群</button>
+          </nav>
+          <p class="copyright mono-fig">wish-motion · MIT © 2026</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
   <script src="./app.js"></script>
 </body>
 </html>
