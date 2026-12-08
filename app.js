@@ -125,7 +125,7 @@
                 </button>
               </div>
               <div class="panel-actions">
-                <a class="action-link primary" href="https://github.com/wish-motion/music-mv" target="_blank" rel="noreferrer noopener">wish-motion/music-mv ↗</a>
+                <a class="action-link primary" href="https://github.com/wish-motion/skills/tree/main/music-mv" target="_blank" rel="noreferrer noopener">music-mv / SKILL.md ↗</a>
                 <a class="action-link" href="https://github.com/wish-motion/skills/blob/main/music-mv/%E6%95%99%E7%A8%8B.md" target="_blank" rel="noreferrer noopener">${zh ? "六步教程.md ↗" : "6-Step Playbook ↗"}</a>
               </div>
             </div>
@@ -254,7 +254,7 @@
         const zh = l === "zh";
         return `
           <div>
-            <p class="panel-kicker">open source · 05 public repositories</p>
+            <p class="panel-kicker">open source · 04 public repositories</p>
             <h2 class="panel-title">${zh ? "wish-motion 开源仓库矩阵" : "Open-Source Repository Matrix"}</h2>
             <p class="panel-desc">${
               zh
@@ -263,12 +263,8 @@
             }</p>
             <div class="matrix-grid">
               <a class="matrix-cell" href="https://github.com/wish-motion/skills" target="_blank" rel="noreferrer noopener">
-                <div class="cell-top"><span class="cell-code">wish-motion/skills ↗</span><span class="cell-tag">monorepo</span></div>
-                <p class="cell-desc">${zh ? "核心 Agent Skills 聚合仓（claude-promo / music-mv / real-music），一条 npx 命令装全套。" : "All-in-one AI Agent skills repository installable via a single npx command."}</p>
-              </a>
-              <a class="matrix-cell" href="https://github.com/wish-motion/music-mv" target="_blank" rel="noreferrer noopener">
-                <div class="cell-top"><span class="cell-code">wish-motion/music-mv ↗</span><span class="cell-tag">231★ · 12 forks</span></div>
-                <p class="cell-desc">${zh ? "纯代码 10 画风动画音乐 MV 引擎独立仓，内置全部原生画风源码示范。" : "Standalone pure-code 10-style animated music video engine with word-level lyrics."}</p>
+                <div class="cell-top"><span class="cell-code">wish-motion/skills ↗</span><span class="cell-tag">232★ · flagship</span></div>
+                <p class="cell-desc">${zh ? "旗舰 Agent Skills 聚合主仓（claude-promo / music-mv / real-music），原 Win-Hao/music-mv 无损升级合入。" : "Flagship AI Agent skills monorepo (claude-promo / music-mv / real-music) — upgraded seamlessly from music-mv."}</p>
               </a>
               <a class="matrix-cell" href="https://github.com/wish-motion/real-music" target="_blank" rel="noreferrer noopener">
                 <div class="cell-top"><span class="cell-code">wish-motion/real-music ↗</span><span class="cell-tag">python audio</span></div>
@@ -276,7 +272,11 @@
               </a>
               <a class="matrix-cell" href="https://github.com/wish-motion/wish-motion.github.io" target="_blank" rel="noreferrer noopener">
                 <div class="cell-top"><span class="cell-code">wish-motion.github.io ↗</span><span class="cell-tag">github pages</span></div>
-                <p class="cell-desc">${zh ? "本站源码：零框架 HTML / CSS / Canvas Shader 展示页。" : "Zero-framework HTML, CSS, and Bayer-dithered Canvas source of this site."}</p>
+                <p class="cell-desc">${zh ? "本站源码：零框架暗黑终端风格 HTML / CSS / Canvas Shader 展示页。" : "Zero-framework dark-terminal HTML, CSS, and Bayer-dithered Canvas source of this site."}</p>
+              </a>
+              <a class="matrix-cell" href="https://github.com/wish-motion/.github" target="_blank" rel="noreferrer noopener">
+                <div class="cell-top"><span class="cell-code">wish-motion/.github ↗</span><span class="cell-tag">org profile</span></div>
+                <p class="cell-desc">${zh ? "GitHub 组织主页、共创申请 Issue 模板与微信交流群入口。" : "GitHub organization profile, community onboarding & contributor issue templates."}</p>
               </a>
             </div>
             <div class="roadmap-box">
