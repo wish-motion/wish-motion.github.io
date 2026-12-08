@@ -669,11 +669,17 @@ a {
 .panel-cmd code {
   flex: 1;
   min-width: 0;
-  padding: 10px 11px;
-  font-size: 12px;
+  padding: 10px 10px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow-x: auto;
   color: var(--fg);
+}
+
+.panel-cmd .copy-btn {
+  padding: 0 11px;
+  font-size: 10px;
 }
 
 .panel-actions {
@@ -742,6 +748,134 @@ a {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-faint);
+}
+
+/* Native Live Real-Music Visualizer Frame */
+.rm-viz {
+  border: 1px solid var(--rule-strong);
+  background: var(--ink-2);
+}
+
+.rm-viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ink-1);
+}
+
+.rm-viz-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rm-tab {
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--fg-faint);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.rm-tab:hover {
+  color: var(--fg-dim);
+}
+
+.rm-tab.active {
+  color: var(--fg);
+  border-color: var(--accent);
+  background: rgba(242, 84, 168, 0.08);
+}
+
+.rm-viz-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rm-ctrl {
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fg-dim);
+  border: 1px solid var(--rule-strong);
+  background: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.rm-ctrl:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+.rm-canvas-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #050507;
+  overflow: hidden;
+}
+
+.rm-canvas-box canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rm-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.rm-metric {
+  background: var(--ink-1);
+  padding: 8px 10px;
+}
+
+.rm-metric-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fg-faint);
+  margin-bottom: 2px;
+}
+
+.rm-metric-v {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.rm-metric-v.accent {
+  color: var(--accent);
+}
+
+.rm-metric-v.cyan {
+  color: var(--accent-2);
+}
+
+@media (max-width: 640px) {
+  .rm-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Matrix / Repos / Architecture Cards */

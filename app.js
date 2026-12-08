@@ -185,10 +185,27 @@
               </div>
             </div>
             <div class="media-stack">
-              <figure class="media-frame">
-                <img src="https://raw.githubusercontent.com/wish-motion/skills/main/real-music/assets/demo.gif" alt="real-music CC0 acoustic sampler waveform">
-                <figcaption>${zh ? "REAL-MUSIC · 40+ CC0 真乐器采样 · 39.6 dB 悬崖骤停实测" : "REAL-MUSIC · 40+ CC0 instruments · 39.6 dB verified cliff-drop"}</figcaption>
-              </figure>
+              <div class="rm-viz" id="rmViz">
+                <div class="rm-viz-head">
+                  <div class="rm-viz-tabs" role="tablist">
+                    <button type="button" class="rm-tab active" data-rm-mode="drop">01 cliff-drop</button>
+                    <button type="button" class="rm-tab" data-rm-mode="extend">02 dp-extend</button>
+                  </div>
+                  <div class="rm-viz-ctrls">
+                    <button type="button" class="rm-ctrl" id="rmJumpDrop">${zh ? "跳至 15.75s 骤停" : "jump 15.75s"}</button>
+                    <button type="button" class="rm-ctrl" id="rmTogglePlay">${zh ? "暂停" : "pause"}</button>
+                  </div>
+                </div>
+                <div class="rm-canvas-box">
+                  <canvas id="rmCanvas"></canvas>
+                </div>
+                <div class="rm-metrics" id="rmMetrics">
+                  <div class="rm-metric"><span class="rm-metric-k">LUFS / PEAK</span><span class="rm-metric-v">-14.5 / -0.8 dB</span></div>
+                  <div class="rm-metric"><span class="rm-metric-k">DROP CONTRAST</span><span class="rm-metric-v accent">39.6 dB</span></div>
+                  <div class="rm-metric"><span class="rm-metric-k">MELODY PEAK</span><span class="rm-metric-v cyan">95% PASS</span></div>
+                  <div class="rm-metric"><span class="rm-metric-k">BAND 2–6kHz</span><span class="rm-metric-v">2.9% WARM</span></div>
+                </div>
+              </div>
             </div>
           </div>`;
       },
@@ -359,6 +376,401 @@
   const panelIdx = document.getElementById("panelIdx");
   const panelSlug = document.getElementById("panelSlug");
 
+  let rmRaf = null;
+  let rmCleanup = null;
+
+  function stopRealMusicViz() {
+    if (rmRaf) {
+      cancelAnimationFrame(rmRaf);
+      rmRaf = null;
+    }
+    if (rmCleanup) {
+      rmCleanup();
+      rmCleanup = null;
+    }
+  }
+
+  function startRealMusicViz() {
+    stopRealMusicViz();
+    const canvas = document.getElementById("rmCanvas");
+    const metricsEl = document.getElementById("rmMetrics");
+    const jumpBtn = document.getElementById("rmJumpDrop");
+    const playBtn = document.getElementById("rmTogglePlay");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    let mode = "drop"; // "drop" | "extend"
+    let playing = true;
+    let t = 11.2; // start near build-up so visitor sees cliff drop within ~4.5s
+    let lastTs = performance.now();
+
+    const DURATION = 20.0;
+    const DROP_T = 15.75;
+    const RETURN_T = 17.5;
+
+    const TRACKS = [
+      { label: "PIANO  F#·E·A", color: "#f254a8", start: 0.0, end: DROP_T, ret: RETURN_T, step: 0.5 },
+      { label: "HARP   Dadd9 ", color: "#4ee3ea", start: 0.0, end: DROP_T, ret: 99, step: 0.25 },
+      { label: "PIZZ   PULSE ", color: "#a77bfa", start: 4.0, end: DROP_T, ret: 99, step: 0.5 },
+      { label: "CAJON  BEAT  ", color: "#f254a8", start: 8.0, end: DROP_T, ret: 99, step: 0.5 },
+      { label: "CELLO  ROOT D", color: "#6ee7e7", start: 0.0, end: DROP_T, ret: RETURN_T, step: 2.0 },
+    ];
+
+    const METRIC_HTML = {
+      drop: `
+        <div class="rm-metric"><span class="rm-metric-k">LUFS / PEAK</span><span class="rm-metric-v">-14.5 / -0.8 dB</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">DROP CONTRAST</span><span class="rm-metric-v accent">39.6 dB</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">MELODY PEAK</span><span class="rm-metric-v cyan">95% PASS</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">AIR BRIDGE</span><span class="rm-metric-v cyan">&gt;520 Hz</span></div>`,
+      extend: `
+        <div class="rm-metric"><span class="rm-metric-k">LENGTH</span><span class="rm-metric-v">36.0s → 56.0s</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">BAR SPLICE</span><span class="rm-metric-v accent">29.28s ↷ 9.29s</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">HF RATIO</span><span class="rm-metric-v cyan">0.99×</span></div>
+        <div class="rm-metric"><span class="rm-metric-k">ΔLOUD / CORR</span><span class="rm-metric-v">+0.7 dB / 0.45</span></div>`,
+    };
+
+    const setMode = (next) => {
+      mode = next;
+      document.querySelectorAll("[data-rm-mode]").forEach((b) => b.classList.toggle("active", b.dataset.rmMode === mode));
+      if (metricsEl) metricsEl.innerHTML = METRIC_HTML[mode];
+      if (jumpBtn) jumpBtn.style.display = mode === "drop" ? "" : "none";
+      t = mode === "drop" ? 13.0 : 0.0;
+    };
+
+    const onVizClick = (e) => {
+      const tab = e.target.closest("[data-rm-mode]");
+      if (tab) setMode(tab.dataset.rmMode);
+    };
+    const vizEl = document.getElementById("rmViz");
+    vizEl?.addEventListener("click", onVizClick);
+
+    const onJump = () => {
+      t = 14.3;
+      playing = true;
+      if (playBtn) playBtn.textContent = lang === "zh" ? "暂停" : "pause";
+    };
+    const onToggle = () => {
+      playing = !playing;
+      if (playBtn) playBtn.textContent = playing ? (lang === "zh" ? "暂停" : "pause") : (lang === "zh" ? "播放" : "play");
+    };
+    jumpBtn?.addEventListener("click", onJump);
+    playBtn?.addEventListener("click", onToggle);
+
+    let W = 640;
+    let H = 400;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(320, Math.round(rect.width));
+      H = Math.max(200, Math.round(rect.height));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    rmCleanup = () => {
+      vizEl?.removeEventListener("click", onVizClick);
+      jumpBtn?.removeEventListener("click", onJump);
+      playBtn?.removeEventListener("click", onToggle);
+      window.removeEventListener("resize", resize);
+    };
+
+    const drawDropMode = () => {
+      const padL = 104;
+      const padR = 16;
+      const topY = 34;
+      const trackAreaH = Math.round(H * 0.52);
+      const laneH = trackAreaH / TRACKS.length;
+      const plotW = W - padL - padR;
+      const xOf = (sec) => padL + (sec / DURATION) * plotW;
+
+      const inDrop = t >= DROP_T && t < RETURN_T;
+      const inReturn = t >= RETURN_T;
+      const stateText = inDrop
+        ? "CLIFF DROP · AIR BRIDGE (-51.8 dBFS)"
+        : inReturn
+          ? "RETURN · ROOT D + 3-NOTE MOTIF"
+          : t >= 10.0
+            ? "CLIMAX BUILD · -12.2 dBFS"
+            : "0s PULSE · 120 BPM · Dadd9";
+
+      // Header status strip inside canvas
+      ctx.fillStyle = "#0a0a0d";
+      ctx.fillRect(0, 0, W, 26);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.moveTo(0, 26.5);
+      ctx.lineTo(W, 26.5);
+      ctx.stroke();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = inDrop ? "#4ee3ea" : "#f254a8";
+      ctx.fillText("● " + stateText, 12, 17);
+      ctx.fillStyle = "rgba(245,245,245,0.75)";
+      const clock = `${t.toFixed(2).padStart(5, "0")}s / 20.00s`;
+      ctx.fillText(clock, W - ctx.measureText(clock).width - 12, 17);
+
+      // Subtle vertical beat grid (every 2s = 1 bar at 120 BPM)
+      for (let s = 0; s <= 20; s += 2) {
+        const gx = Math.round(xOf(s)) + 0.5;
+        ctx.strokeStyle = s === 16 ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.045)";
+        ctx.beginPath();
+        ctx.moveTo(gx, topY);
+        ctx.lineTo(gx, topY + trackAreaH);
+        ctx.stroke();
+      }
+
+      // Air bridge shimmer zone [15.75s -> 17.50s]
+      const dropX = xOf(DROP_T);
+      const retX = xOf(RETURN_T);
+      const gradAir = ctx.createLinearGradient(dropX, 0, retX, 0);
+      gradAir.addColorStop(0, inDrop ? "rgba(78,227,234,0.22)" : "rgba(78,227,234,0.09)");
+      gradAir.addColorStop(1, "rgba(78,227,234,0.02)");
+      ctx.fillStyle = gradAir;
+      ctx.fillRect(dropX, topY, retX - dropX, trackAreaH);
+
+      // Floating cyan high-frequency hall air particles inside drop zone
+      for (let i = 0; i < 24; i++) {
+        const px = dropX + ((i * 37.3 + t * 18) % Math.max(8, retX - dropX));
+        const py = topY + 8 + ((i * 23.7 + Math.sin(t * 2.2 + i) * 14 + trackAreaH) % (trackAreaH - 16));
+        ctx.fillStyle = inDrop ? "rgba(78,227,234,0.62)" : "rgba(78,227,234,0.24)";
+        ctx.fillRect(Math.round(px), Math.round(py), 2, 2);
+      }
+
+      // Draw 5 multitrack CC0 stem lanes
+      TRACKS.forEach((tr, idx) => {
+        const y0 = topY + idx * laneH;
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.beginPath();
+        ctx.moveTo(0, Math.round(y0 + laneH) + 0.5);
+        ctx.lineTo(W, Math.round(y0 + laneH) + 0.5);
+        ctx.stroke();
+
+        // Track label
+        const activeTrack = (!inDrop && t >= tr.start && t < tr.end) || (inReturn && tr.ret <= RETURN_T);
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = activeTrack ? "rgba(245,245,245,0.88)" : "rgba(130,130,145,0.55)";
+        ctx.fillText(tr.label, 10, y0 + laneH * 0.62);
+
+        // Piano-roll notes
+        const noteH = Math.max(5, laneH * 0.36);
+        const noteY = y0 + (laneH - noteH) * 0.5;
+        for (let s = tr.start; s < tr.end - 0.05; s += tr.step) {
+          // Vary density progressively toward climax
+          if (idx === 1 && s < 6 && Math.round(s * 4) % 2 === 1) continue;
+          const x1 = xOf(s);
+          const w = Math.max(3, xOf(Math.min(tr.end, s + tr.step * 0.72)) - x1);
+          const hit = t >= s && t < s + tr.step && !inDrop;
+          const past = s < t;
+          const pitchOff = ((Math.round(s * 4) + idx * 2) % 3 - 1) * 3;
+          ctx.fillStyle = hit ? "#ffffff" : tr.color;
+          ctx.globalAlpha = hit ? 1.0 : past ? 0.58 : 0.24;
+          ctx.fillRect(x1, noteY + pitchOff, w, noteH);
+        }
+        // Return notes [17.5s -> 19.6s]
+        if (tr.ret <= RETURN_T) {
+          const steps = idx === 0 ? [17.5, 18.0, 18.5] : [17.5];
+          steps.forEach((s, ni) => {
+            const x1 = xOf(s);
+            const dur = idx === 0 ? 0.42 : 2.1;
+            const w = Math.max(4, xOf(s + dur) - x1);
+            const hit = t >= s && t < s + dur;
+            ctx.fillStyle = hit ? "#ffffff" : tr.color;
+            ctx.globalAlpha = hit ? 1.0 : s < t ? 0.72 : 0.28;
+            ctx.fillRect(x1, noteY + (ni - 1) * 2, w, noteH);
+          });
+        }
+        ctx.globalAlpha = 1;
+      });
+
+      // Vertical DROP / RETURN markers
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(242,84,168,0.72)";
+      ctx.beginPath();
+      ctx.moveTo(Math.round(dropX) + 0.5, topY);
+      ctx.lineTo(Math.round(dropX) + 0.5, topY + trackAreaH);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(78,227,234,0.6)";
+      ctx.beginPath();
+      ctx.moveTo(Math.round(retX) + 0.5, topY);
+      ctx.lineTo(Math.round(retX) + 0.5, topY + trackAreaH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Lower section: Real-time Loudness Envelope + Pixelated Spectrum Analyzer
+      const specTop = topY + trackAreaH + 14;
+      const specH = H - specTop - 16;
+
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = "rgba(140,140,155,0.8)";
+      ctx.fillText("REAL-TIME SPECTRUM  <120Hz · 500Hz · 2kHz · 6kHz+", 12, specTop + 6);
+      ctx.fillStyle = inDrop ? "#4ee3ea" : "rgba(242,84,168,0.85)";
+      const dropTag = inDrop ? "AIR ONLY >520Hz" : "15.75s CLIFF DROP";
+      ctx.fillText(dropTag, W - ctx.measureText(dropTag).width - 12, specTop + 6);
+
+      const bars = 40;
+      const barAreaY = specTop + 16;
+      const barAreaH = Math.max(24, specH - 16);
+      const bw = (W - 24) / bars;
+
+      for (let i = 0; i < bars; i++) {
+        const freqNorm = i / (bars - 1); // 0 = sub bass, 1 = air highs
+        let amp = 0;
+        if (inDrop) {
+          // Bass & mids vanish; only >520Hz air shimmer survives!
+          amp = freqNorm > 0.42 ? (0.14 + 0.16 * Math.sin(t * 3.8 + i * 0.7) * 0.5) * Math.exp(-Math.pow((freqNorm - 0.68) * 3.2, 2)) : 0.03;
+        } else if (inReturn) {
+          const decay = Math.max(0.18, 1 - (t - RETURN_T) / 3.2);
+          amp = (0.45 * Math.exp(-freqNorm * 2.2) + 0.25 * Math.sin(t * 6 + i * 0.9) * 0.5) * decay;
+        } else {
+          const build = 0.35 + 0.65 * (t / DROP_T);
+          const beatPulse = Math.pow(Math.max(0, Math.cos((t * 2.0) * Math.PI)), 4);
+          const bassBoost = (1 - freqNorm) * beatPulse * (t >= 8 ? 0.52 : 0.24);
+          const midWave = Math.sin(i * 0.65 + t * 8.5) * 0.22 + Math.cos(i * 1.1 - t * 5.2) * 0.16;
+          amp = Math.max(0.06, Math.min(1, (0.36 + bassBoost + midWave) * build * (1.05 - freqNorm * 0.58)));
+        }
+        const qH = Math.max(3, Math.round((amp * barAreaH) / 4) * 4);
+        const bx = 12 + i * bw;
+        const by = barAreaY + barAreaH - qH;
+        ctx.fillStyle = freqNorm > 0.55 ? "#4ee3ea" : freqNorm > 0.28 ? "#a77bfa" : "#f254a8";
+        ctx.globalAlpha = inDrop ? (freqNorm > 0.42 ? 0.85 : 0.2) : 0.86;
+        ctx.fillRect(Math.round(bx), by, Math.max(2, Math.floor(bw - 3)), qH);
+      }
+      ctx.globalAlpha = 1;
+
+      // Playhead vertical line across tracks
+      const playX = Math.round(xOf(t)) + 0.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(playX, topY - 4);
+      ctx.lineTo(playX, topY + trackAreaH + 2);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    };
+
+    const drawExtendMode = () => {
+      const pad = 22;
+      const plotW = W - pad * 2;
+      const topY = 58;
+      const waveH = Math.round((H - 125) * 0.44);
+
+      // Header bar
+      ctx.fillStyle = "#0a0a0d";
+      ctx.fillRect(0, 0, W, 26);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.moveTo(0, 26.5);
+      ctx.lineTo(W, 26.5);
+      ctx.stroke();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = "#4ee3ea";
+      ctx.fillText("● BEAT-GRID DP SEAMLESS EXTENDER · 0 SAMPLE DOWNLOAD", 12, 17);
+
+      // Row 1: Original 36s BGM
+      ctx.fillStyle = "rgba(245,245,245,0.75)";
+      ctx.fillText("SOURCE TRACK  36.0s  (18 BARS)", pad, topY - 10);
+
+      const srcW = plotW * (36 / 56);
+      const barsSrc = 54;
+      for (let i = 0; i < barsSrc; i++) {
+        const frac = i / barsSrc;
+        const sec = frac * 36;
+        const env = 0.35 + 0.55 * Math.sin(frac * Math.PI) + 0.15 * Math.sin(i * 1.7);
+        const bh = Math.max(6, env * waveH);
+        const bx = pad + frac * srcW;
+        const inLoop = sec >= 9.29 && sec <= 29.28;
+        ctx.fillStyle = inLoop ? "#f254a8" : "rgba(180,180,195,0.45)";
+        ctx.fillRect(bx, topY + (waveH - bh) * 0.5, Math.max(2, srcW / barsSrc - 2), bh);
+      }
+
+      // Optimal DP Jump Arch: 29.28s -> 9.29s
+      const xFrom = pad + (29.28 / 36) * srcW;
+      const xTo = pad + (9.29 / 36) * srcW;
+      ctx.strokeStyle = "#4ee3ea";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xFrom, topY + waveH + 2);
+      ctx.bezierCurveTo(xFrom, topY + waveH + 34, xTo, topY + waveH + 34, xTo, topY + waveH + 2);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+
+      // Animated pulse dot traveling along the DP jump arc
+      const u = (t * 0.35) % 1;
+      const mt = 1 - u;
+      const cx = mt * mt * mt * xFrom + 3 * mt * mt * u * xFrom + 3 * mt * u * u * xTo + u * u * u * xTo;
+      const cy = mt * mt * mt * (topY + waveH + 2) + 3 * mt * mt * u * (topY + waveH + 34) + 3 * mt * u * u * (topY + waveH + 34) + u * u * u * (topY + waveH + 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(cx - 2.5, cy - 2.5, 5, 5);
+
+      ctx.fillStyle = "#4ee3ea";
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillText("OPTIMAL BAR JUMP", pad + srcW + 14, topY + 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("29.28s ↷ 9.29s", pad + srcW + 14, topY + 34);
+      ctx.fillStyle = "rgba(180,180,195,0.68)";
+      ctx.fillText("EQUAL-POWER XFADE", pad + srcW + 14, topY + 50);
+
+      // Row 2: Extended 56s output track
+      const outY = topY + waveH + 54;
+      ctx.fillStyle = "rgba(245,245,245,0.85)";
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText("EXTENDED OUTPUT  56.0s  (1 SEAMLESS SPLICE · TARGET LOCKED)", pad, outY - 10);
+
+      const barsOut = 84;
+      const playFrac = ((t * 0.14) % 1);
+      for (let i = 0; i < barsOut; i++) {
+        const frac = i / barsOut;
+        const sec = frac * 56;
+        const srcSec = sec < 29.28 ? sec : 9.29 + ((sec - 29.28) % 19.99);
+        const sFrac = srcSec / 36;
+        const env = 0.35 + 0.55 * Math.sin(sFrac * Math.PI) + 0.15 * Math.sin(srcSec * 2.5);
+        const bh = Math.max(6, env * waveH);
+        const bx = pad + frac * plotW;
+        const isSeam = Math.abs(sec - 29.28) < 0.9;
+        ctx.fillStyle = isSeam ? "#4ee3ea" : sec >= 29.28 && sec < 49.27 ? "#f254a8" : "rgba(195,195,210,0.58)";
+        ctx.globalAlpha = frac <= playFrac ? 0.95 : 0.35;
+        ctx.fillRect(bx, outY + (waveH - bh) * 0.5, Math.max(2, plotW / barsOut - 2), bh);
+      }
+      ctx.globalAlpha = 1;
+
+      const seamX = Math.round(pad + (29.28 / 56) * plotW) + 0.5;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#4ee3ea";
+      ctx.beginPath();
+      ctx.moveTo(seamX, outY - 2);
+      ctx.lineTo(seamX, outY + waveH + 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pX = Math.round(pad + playFrac * plotW) + 0.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(pX, outY - 2);
+      ctx.lineTo(pX, outY + waveH + 2);
+      ctx.stroke();
+    };
+
+    const tick = (now) => {
+      rmRaf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing) {
+        t = (t + dt) % DURATION;
+      }
+      ctx.fillStyle = "#050507";
+      ctx.fillRect(0, 0, W, H);
+      if (mode === "drop") drawDropMode();
+      else drawExtendMode();
+    };
+
+    rmRaf = requestAnimationFrame(tick);
+  }
+
   function openPanel(id) {
     const mod = MODULES.find((m) => m.id === id);
     if (!mod) return;
@@ -366,6 +778,7 @@
       closePanel();
       return;
     }
+    stopRealMusicViz();
     activeId = id;
     panelIdx.textContent = mod.id;
     panelSlug.textContent = mod.slug;
@@ -374,9 +787,11 @@
     overlay.setAttribute("aria-hidden", "false");
     overlay.scrollTop = 0;
     syncRailState();
+    if (id === "03") startRealMusicViz();
   }
 
   function closePanel() {
+    stopRealMusicViz();
     activeId = null;
     overlay.classList.remove("open");
     overlay.setAttribute("aria-hidden", "true");
@@ -403,8 +818,10 @@
     if (tBtn) tBtn.textContent = lang === "zh" ? "EN" : "中文";
     buildRails();
     if (activeId) {
+      stopRealMusicViz();
       const mod = MODULES.find((m) => m.id === activeId);
       if (mod) overlayBody.innerHTML = mod.render(lang);
+      if (activeId === "03") startRealMusicViz();
     }
   }
 
